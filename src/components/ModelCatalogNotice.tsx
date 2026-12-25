@@ -57,7 +57,7 @@ export default function ModelCatalogNotice(): ReactNode {
             <p className="font-medium">{provider.name} · 預設 {provider.default}</p>
             {!entry.models ? <p>這次無法讀取免費資格。請查看官方定價。</p> : <>
               {missing.length > 0 && <p>未能確認免費資格：{missing.join("、")}。請核對官方定價。若需改用其他模型，可在 AI 設定更新。</p>}
-              {extra.length > 0 && <p>官網另列免費選項：{extra.join("、")}。可在 AI 設定以自訂模型選用。</p>}
+              {extra.length > 0 && <p>官網另列免費選項：{extra.join("、")}。{entry.provider === "gemini" ? "可在 AI 設定同步最新模型選用。" : "可在 AI 設定以自訂模型選用。"}</p>}
             </>}
             <a className="underline" href={entry.source} target="_blank" rel="noreferrer">官方定價</a>
           </div>;

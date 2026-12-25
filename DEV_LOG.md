@@ -2,6 +2,13 @@
 
 專案開發歷程、設計標準、失敗紀錄 (RCA) 與版更紀錄。本文件隨專案變更同步更新。
 
+## 2026-12-25 Google AI Studio 動態模型選單
+
+- 目的：取代固定的 Gemini 模型清單，改由 Google AI Studio 即時列舉目前可用的最新模型。
+- 決策：呼叫 Google AI Studio `GET /v1beta/models`（支援分頁與自訂 API 基礎網址），過濾非文字模型並依版本與穩定性排序；結果快取於 `localStorage`（`8D_GEMINI_MODELS_CACHE`），無金鑰或離線時回退至內建清單。
+- 已完成：於 `src/lib/ai_service.ts` 新增 `fetchGeminiModels`、`parseGeminiModelsList`、`compareGeminiModelOptions` 與快取管理；於 `src/components/AISettingsModal.tsx` 加入開啟時與輸入金鑰後的自動同步、手動「同步最新模型」按鈕及錯誤提示；同步調整 `src/components/ModelCatalogNotice.tsx` 說明文字。通過 `tsc --noEmit`、`eslint`、`lint:terms`、`next build` 及 Playwright 驗證。
+- 待處理：無。
+
 ## 2026-11-12 用語與寫作
 
 - 目的：統一開發溝通、介面和文件用語。
