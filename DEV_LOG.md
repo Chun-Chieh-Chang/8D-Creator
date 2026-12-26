@@ -6,8 +6,8 @@
 
 - 目的：取代固定的 Gemini 模型清單，改由 Google AI Studio 即時列舉目前可用的最新模型。
 - 決策：呼叫 Google AI Studio `GET /v1beta/models`（支援分頁與自訂 API 基礎網址），過濾非文字模型並依版本與穩定性排序；結果快取於 `localStorage`（`8D_GEMINI_MODELS_CACHE`），無金鑰或離線時回退至內建清單。
-- 已完成：於 `src/lib/ai_service.ts` 新增 `fetchGeminiModels`、`parseGeminiModelsList`、`compareGeminiModelOptions` 與快取管理；於 `src/components/AISettingsModal.tsx` 加入開啟時與輸入金鑰後的自動同步、手動「同步最新模型」按鈕及錯誤提示；同步調整 `src/components/ModelCatalogNotice.tsx` 說明文字。通過 `tsc --noEmit`、`eslint`、`lint:terms`、`next build` 及 Playwright 驗證。
-- 待處理：無。
+- 已完成：於 `src/lib/ai_service.ts` 新增 `fetchGeminiModels`、`parseGeminiModelsList`、`compareGeminiModelOptions` 與快取管理；於 `src/components/AISettingsModal.tsx` 加入開啟時與輸入金鑰後的自動同步、手動「同步最新模型」按鈕及錯誤提示；同步調整 `src/components/ModelCatalogNotice.tsx` 說明文字並建立 `handoff.md`。通過 `tsc --noEmit`、`eslint`、`lint:terms`、`next build`、單元測試、Playwright 驗證與 GitHub Pages 自動部署（`Deploy Next.js site to Pages`）。
+- 待處理：可視需求評估是否為 Agnes AI 補齊同樣的即時模型同步。
 
 ## 2026-11-12 用語與寫作
 
@@ -61,6 +61,7 @@
 
 | 日期 | 版本 | 內容 |
 |------|------|------|
+| 2026-12-25 | v0.1.x | Google AI Studio 動態模型選單：於 `src/lib/ai_service.ts` 新增 `GET /v1beta/models` 分頁查詢、非文字模型過濾、版本與穩定性排序及 `localStorage` 快取（`8D_GEMINI_MODELS_CACHE`）；於 `src/components/AISettingsModal.tsx` 加入開啟時與輸入金鑰後的自動同步、手動「同步最新模型」按鈕、同步時間／錯誤提示與離線回退機制；同步更新 `ModelCatalogNotice.tsx` 並建立 `handoff.md`。通過 TypeScript、ESLint、術語檢查、`next build`、單元測試與 Playwright 驗證，已自動部署至 GitHub Pages |
 | 2026-08-15 | v0.1.x | 行動裝置 (Mobile / Tablet) 響應式介面優化與 Drawer 導航重構：全面適配 375px~768px 行動螢幕；新增 Mobile Top Header Bar（漢堡選單、Logo、新建報告按鈕）；Sidebar 支援 Off-canvas Drawer 抽屜模式與遮罩點擊關閉；MainForm 表單由固定雙欄改為自適應單欄 (`grid-cols-1 sm:grid-cols-2`)，解決日期選擇器擠壓；5-Why 對話與即時預覽自適應小螢幕高度；報告完成頁操作按鈕列改為響應式 Flex-wrap；BrandSettingsPanel 與 AISettingsModal 彈窗優化配色網格 (`grid-cols-2 sm:grid-cols-3`)、按鈕排版與最大高度；全域字體維持 ≥14px，按鈕觸控區域提升至 ≥40-46px。TypeScript、ESLint 與 `npm run build` 零錯誤確效通過。（基準 Commit: `bc1f42a`） |
 | 2026-08-15 | v0.1.x | PWA 相容整合：Web App Manifest（`manifest.ts`，force-static）+ 4 個自製圖示（192/512/maskable/apple-touch，深藍 `#1E3A5F` + 白色 8D）；Service Worker v2（自我發現預快取 index.html 內同源資源 + manifest/icons/favicon，network-first 導航、stale-while-revalidate 靜態資源、離線完整可用）；iOS 安裝支援（apple-touch-icon 相對路徑、apple-mobile-web-app-capable）；行動端 CSS 強化（safe-area-inset、tap-highlight、text-size-adjust）；Playwright 驗證：首次造訪全資產預快取（19 項）、瀏覽器重啟 + 伺服器離線重載 0 錯誤 |
 | 2026-08-15 | v0.1.x | 多 Provider 模型適配整合：新增 `lib/ai_service.ts` 統一設定服務（Agnes 官方端點 + Google AI Studio Gemini 3.x/2.5/1.5 全系列 + 自訂 OpenAI-compatible 模型、Base URL 可設定、連線測試）；新增 `AISettingsModal` 進階設定（模型下拉 / API Key / Base URL / 測試連線）；agnes/gemini client 模型改為可設定（保留串流體驗）；相容既有 localStorage 設定；預設模型取自可選清單首位（Gemini 預設 gemini-3.7-flash）；AI 引擎設定收斂為單一入口（Sidebar 僅顯示唯讀狀態卡，符合 MECE） |
@@ -124,8 +125,8 @@
 ## 6. 維護事項 (Maintenance)
 
 - **Git 追蹤**：`.gitignore` 排除 AI 工具執行快取 (`/.agnes/`)、建置產物 (`/.next/` `/out/` `*.tsbuildinfo`)、環境變數 (`.env*`)、產生檔 (`*.docx`)
-- **品質閘門**：推送前依序執行 `npx tsc --noEmit` → `npm run lint` → `npm run build`；**UI 變更另須執行 `mobile-responsive-audit` skill**（375/390/768 三視口驗證 + 水平溢出檢查 + 截圖存證）
-- **文件同步**：功能變更後同步更新 README.md / walkthrough.md / DEV_LOG.md
+- **品質閘門**：推送前依序執行 `npx tsc --noEmit` → `npm run lint` → `npm run lint:terms` → `npm run build`；**UI 變更另須執行 `mobile-responsive-audit` skill**（375/390/768 三視口驗證 + 水平溢出檢查 + 截圖存證）
+- **文件同步**：功能變更後同步更新 `README.md` / `walkthrough.md` / `DEV_LOG.md` / `handoff.md`
 
 ---
 
